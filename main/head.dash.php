@@ -1,31 +1,25 @@
-<link rel="stylesheet" href="../style/dash.css">
 <?php
-    $currentPage = basename($_SERVER['PHP_SELF']);
+require_once __DIR__ . '/../php/auth.php';
+require_user();
 
-    // Check if user is logged in
-
-    session_start();
-    if(!isset($_SESSION['id'])) {
-        header("Location: ../login.php"); // Redirect non-logged-in users to the login page
-        exit();
-    }
-    
-    // Get the user's name from the session or database
-    $name = $_SESSION['name']; // Assuming the user's name is stored in the 'name' session variable
-    
+$currentPage = basename($_SERVER['PHP_SELF']);
+$name = $_SESSION['name'];
 ?>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style/dash.css">
 <!-- Alert msgs -->
 <?php if(isset($_GET['error'])): ?>
     <div class="alert error">
         <span class="closebtn" onclick="this.parentElement.style.display='none';">&times;</span> 
-        <?php echo $_GET['error']; ?>
+        <?= e($_GET['error']) ?>
     </div>
 <?php endif; ?>
 
 <?php if(isset($_GET['success'])): ?>
     <div class="alert success">
         <span class="closebtn" onclick="this.parentElement.style.display='none';">&times;</span> 
-        <?php echo $_GET['success']; ?>
+        <?= e($_GET['success']) ?>
     </div>
 <?php endif; ?>
 <script src="../script/alerts.js"></script>
@@ -66,8 +60,7 @@
             </li>
         </ul>
     <div class="account-info">
-    <div class="account-info-name">Welcome <?php echo $name; ?></div>
+    <div class="account-info-name">Welcome <?= e($name) ?></div>
     </div>
     <button class="app-content-deleteButton" onclick="window.location.href = '../php/fnc.logout.php';">logout</button>
   </div>
-  <script src="../script/light.dash.js"></script>

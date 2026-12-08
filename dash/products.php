@@ -64,20 +64,23 @@ while ($row = mysqli_fetch_array($result)) {
         $price = $row['price'];
 ?>
         <div class="products-row">
-        <div class="product-cell category"><span class="cell-label">ID : </span><?php echo $id?></div>
-            <div class="product-cell image">
-            <img src="../img/<?php echo $row['imgurl']; ?>">
-            <span><?php echo $name?></span>
+        <div class="product-cell image"><span class="cell-label">ID : </span><?= e($id) ?></div>
+            <div class="product-cell category">
+            <img src="../img/<?= e($row['imgurl']) ?>">
+            <span><?= e($name) ?></span>
             </div>
-            <div class="product-cell category"><span class="cell-label">Name : </span><?php echo $name?></div>
-            <div class="product-cell sales"><span class="cell-label">Description : </span><?php echo $des?></div>
+            <div class="product-cell category"><span class="cell-label">Name : </span><?= e($name) ?></div>
+            <div class="product-cell sales"><span class="cell-label">Description : </span><?= e($des) ?></div>
             <div class="product-cell status-cell">
                 <span class="cell-label">Price (USD) :</span>
-                <span class="status active"><?php echo $price?></span>
+                <span class="status active"><?= e($price) ?></span>
             </div>
             <div class="product-cell stock">
-                    <button class="app-content-editButton" onclick="window.location.href = 'edit.product.php?id=<?php echo $id; ?>';">Edit</button>
-                    <button class="app-content-deleteButton" onclick="window.location.href = '../php/fnc.deleteproduct.php?delete=<?php echo $id; ?>';">Delete</button>
+                    <button class="app-content-editButton" onclick="window.location.href = 'edit.product.php?id=<?= e($id) ?>';">Edit</button>
+                    <form action="../php/fnc.deleteproduct.php" method="post" style="display:contents" onsubmit="return confirm('Delete this item?');">
+                        <?= csrf_field() ?>
+                        <button type="submit" name="delete" value="<?= (int) $id ?>" class="app-content-deleteButton">Delete</button>
+                    </form>
             </div>
         </div>
         <?php

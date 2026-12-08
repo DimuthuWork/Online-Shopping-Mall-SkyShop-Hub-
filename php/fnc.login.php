@@ -1,52 +1,29 @@
 <?php
-include "db_conn.php";
-session_start();
+require_once "auth.php";
+require_once "db_conn.php";
 
-if (isset($_POST['email']) && isset($_POST['pass'])) {
-    function validate($data){
-        $data = trim($data);
-        $data = stripslashes($data);
-        $data = htmlspecialchars($data);
-        return $data;
-    }
+require_post();
 
-    $email = validate($_POST['email']);
-    $pass = validate($_POST['pass']);
+$email = trim($_POST['email'] ?? '');
+$pass = trim($_POST['pass'] ?? '');
 
-    if (empty($email)) {
-        header("Location: ../login.php?error=username is required");
-        exit();
-    } else if(empty($pass)) {
-        header("Location: ../login.php?error=password is required");
-        exit();
-    } else {
-        // Use prepared statements to prevent SQL injection
-        $sql = "SELECT * FROM users WHERE email = ?";
-
-        $stmt = mysqli_prepare($conn, $sql);
-        mysqli_stmt_bind_param($stmt, "s", $email);
-        mysqli_stmt_execute($stmt);
-        $result = mysqli_stmt_get_result($stmt);
-
-        if (mysqli_num_rows($result) === 1) {
-            $row = mysqli_fetch_assoc($result);
-            if (password_verify($pass, $row['password'])) {
-                $_SESSION['email'] = $row['email'];
-                $_SESSION['name'] = $row['name'];
-                $_SESSION['id'] = $row['id'];
-                header("Location: ../main/shop.php?success=Your Log in successful");
-                exit();
-            } else {
-                header("Location: ../login.php?error=Incorrect Username or Password");
-                exit();
-            }
-        } else {
-            header("Location: ../login.php?error=Incorrect Username or Password");
-            exit();
-        }
-    }
-
-} else {
-    header("Location: ../login.php?error=ERROR");
-    exit();
+if ($email === '' || $pass === '') {
+    redirect("../login.php?error=Email and password are required");
 }
+
+$stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
+$stmt->bind_param("s", $email);
+$stmt->execute();
+$row = $stmt->get_result()->fetch_assoc();
+
+// Accounts created before this change stored the password through htmlspecialchars()
+if (!$row || !(password_verify($pass, $row['password']) || password_verify(htmlspecialchars(stripslashes($pass)), $row['password']))) {
+    redirect("../login.php?error=Incorrect Username or Password");
+}
+
+session_regenerate_id(true);
+unset($_SESSION['a_id']);
+$_SESSION['email'] = $row['email'];
+$_SESSION['name'] = $row['name'];
+$_SESSION['id'] = $row['id'];
+redirect("../main/shop.php?success=Your Log in successful");

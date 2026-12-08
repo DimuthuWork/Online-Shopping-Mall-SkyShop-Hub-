@@ -1,20 +1,13 @@
 <?php
+require_once "auth.php";
+require_once "db_conn.php";
 
-include "db_conn.php";
+require_admin();
+require_post();
 
-if (isset($_GET['delete'])) {
-    
-    $delete = $_GET['delete'];
-    
-    // Prepare and execute the SQL query
-    $sql = "DELETE FROM users WHERE id = '$delete'";
-    
-    if(mysqli_query($conn,$sql)) {
-        echo '<script> location.replace("../dash/users.php?error=Deletion successful")</script>'; 
-        exit();
-    } else{
-        header("Location: ../dash/users.php?error=Database error");
-        exit();
-    }
-        
-}
+$id = (int) ($_POST['delete'] ?? 0);
+$stmt = $conn->prepare("DELETE FROM users WHERE id = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+
+redirect("../dash/users.php?success=Deletion successful");

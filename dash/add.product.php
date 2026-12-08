@@ -1,13 +1,18 @@
+<?php
+require_once "../php/auth.php";
+require_admin();
+?>
 <link rel="stylesheet" href="../style/add.user.css">
 <div class="form">
     <form action="../php/fnc.addproduct.php" method="post" enctype="multipart/form-data">
+        <?= csrf_field() ?>
         <div class="title">Add New Product</div>
         <div class="subtitle">Add New Product Using Admin Dashboard</div>
         <?php if(isset($_GET['error'])): ?>
-            <p class="error subtitle"><?= $_GET['error'] ?></p>
+            <p class="error subtitle"><?= e($_GET['error']) ?></p>
         <?php endif; ?>
         <?php if(isset($_GET['success'])): ?>
-            <p class="success subtitle"><?= $_GET['success'] ?></p>
+            <p class="success subtitle"><?= e($_GET['success']) ?></p>
         <?php endif; ?>
         <div class="input-container ic1">
             <div>

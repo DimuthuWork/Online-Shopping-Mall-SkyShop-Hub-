@@ -2,8 +2,10 @@
 include 'head.dash.php';
 include '../php/db_conn.php';
 
-$sql = "SELECT * FROM cart";
-$result = mysqli_query($conn, $sql);
+$stmt = $conn->prepare("SELECT * FROM cart WHERE user_id = ?");
+$stmt->bind_param("i", $_SESSION['id']);
+$stmt->execute();
+$result = $stmt->get_result();
 $totalBalance = 0; // Initialize total balance variable
 
 ?>
@@ -58,17 +60,20 @@ $totalBalance = 0; // Initialize total balance variable
         <?php while ($row = mysqli_fetch_array($result)) { ?>
             <div class="products-row">
                 <div class="product-cell image">
-                    <span><?php echo $row['product_id']; ?></span>
+                    <span><?= e($row['product_id']) ?></span>
                 </div>
-                <div class="product-cell category"><span class="cell-label">Name : </span><?php echo $row['product_name']; ?></div>
-                <div class="product-cell sales"><span class="cell-label">Product Quantity : </span><?php echo $row['product_qnt']; ?></div>
+                <div class="product-cell category"><span class="cell-label">Name : </span><?= e($row['product_name']) ?></div>
+                <div class="product-cell sales"><span class="cell-label">Product Quantity : </span><?= e($row['product_qnt']) ?></div>
                 <div class="product-cell status-cell">
                     <span class="cell-label">Price (USD) :</span>
-                    <span class="status active"><?php echo $row['product_price']; ?></span>
+                    <span class="status active"><?= e($row['product_price']) ?></span>
                 </div>
                 <div class="product-cell stock">
-                    <button class="app-content-editButton" onclick="window.location.href = 'edit.cart.php?id=<?php echo $row['id']; ?>';">Edit</button>
-                    <button class="app-content-deleteButton" onclick="window.location.href = '../php/fnc.deletecart.php?delete=<?php echo $row['id']; ?>';">Delete</button>
+                    <button class="app-content-editButton" onclick="window.location.href = 'edit.cart.php?id=<?= e($row['id']) ?>';">Edit</button>
+                    <form action="../php/fnc.deletecart.php" method="post" style="display:contents" onsubmit="return confirm('Delete this item?');">
+                        <?= csrf_field() ?>
+                        <button type="submit" name="delete" value="<?= (int) $row['id'] ?>" class="app-content-deleteButton">Delete</button>
+                    </form>
                 </div>
             </div>
         <?php
@@ -80,3 +85,4 @@ $totalBalance = 0; // Initialize total balance variable
     </div>
 </div>
 <script src="../script/light.dash.js"></script>
+<script src="../script/dash.js"></script>

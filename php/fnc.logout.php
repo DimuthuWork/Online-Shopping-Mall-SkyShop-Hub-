@@ -1,16 +1,7 @@
 <?php
-session_start();
-include_once 'db_conn.php';
+require_once "auth.php";
 
-if (isset($_SESSION['a_id'])) {
-    session_unset();
-    session_destroy();
-    header("Location: ../adminlogin.php");
-    exit();
-} else {
-    mysqli_query($conn, "DELETE FROM cart");
-    session_unset();
-    session_destroy();
-    header("Location: ../login.php");
-    exit();
-}
+$target = isset($_SESSION['a_id']) ? "../adminlogin.php" : "../login.php";
+session_unset();
+session_destroy();
+redirect($target);

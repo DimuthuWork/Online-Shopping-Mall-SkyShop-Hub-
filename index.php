@@ -1,3 +1,4 @@
+<?php require_once "php/auth.php"; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,29 +12,32 @@
 
 </head>
 <body>
-  <script src="home.js"></script>
   <section id="header">
-    <a href="index.html"><img src="img/logo.png" style="width:200px" class="logo"> </a>
+    <a href="index.php"><img src="img/logo.png" style="width:200px" class="logo"> </a>
 
     <div>
       <ul id="navbar">
-        <li><a class="active" href="index.html">Home</a></li>
+        <li><a class="active" href="index.php">Home</a></li>
         <li><a href="main/shop.php">Shop</a></li>
         <li><a href="main/cart.php">Cart</a></li>
         <li><a href="main/feedback.php">Feedback</a></li>
         <li><a href="guestabout.html">About Us</a></li>
+        <?php if (isset($_SESSION['id'])): ?>
+        <li><a href="php/fnc.logout.php">Logout</a></li>
+        <?php else: ?>
         <li><a href="login.php">Login</a></li>
+        <?php endif; ?>
       </ul>
     </div>
   </section>
   
   <section > 
-    <div class="search-box">
-      <input class="search-txt" type=""text >
-    <a class = "seatch-btn" href="#">
-      <i class="fas fa-search"></i>
-    </a>
-    </div>
+    <form class="search-box" action="main/shop.php" method="get">
+      <input class="search-txt" type="text" name="q" placeholder="Search products...">
+      <button class="seatch-btn" type="submit" style="background:none;border:0;cursor:pointer">
+        <i class="fas fa-search"></i>
+      </button>
+    </form>
   </section>
   <br/>
   <br/>
@@ -85,7 +89,7 @@
 
   <p class="footer-links">
 
-    <a href="index.html" class="link-1">Home</a>
+    <a href="index.php" class="link-1">Home</a>
 
     <a href="main/feedback.php">Feedback</a>
 
@@ -111,7 +115,7 @@
 
 				<div>
 					<i class="email"></i>
-					<p><a href="SkyShop@company.com">SkyShop@company.com</a></p>
+					<p><a href="mailto:SkyShop@company.com">SkyShop@company.com</a></p>
 				</div>
 
 			</div>

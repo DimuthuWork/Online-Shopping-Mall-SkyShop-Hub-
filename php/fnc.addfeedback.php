@@ -1,7 +1,11 @@
 <?php
-include "db_conn.php";
+require_once "auth.php";
+require_once "db_conn.php";
+
+require_user();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_post();
     $name = $_POST['name'];
     $email = $_POST['email'];
     $subject = $_POST['subject'];

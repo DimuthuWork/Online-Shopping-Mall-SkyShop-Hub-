@@ -1,65 +1,50 @@
-<link rel="stylesheet" href="../style/add.user.css">
 <?php
-
+require_once "../php/auth.php";
 require_once "../php/db_conn.php";
 
-// Check if ID is provided in the URL
-if (isset($_GET['id'])) {
-    $id = $_GET['id'];
+require_user();
 
-    // Prepare and execute the SQL query to fetch product details
-    $stmt = $conn->prepare("SELECT * FROM products WHERE id = ?");
-    $stmt->bind_param("i", $id);
-    $stmt->execute();
-    $result = $stmt->get_result();
+$id = (int) ($_GET['id'] ?? 0);
+$stmt = $conn->prepare("SELECT * FROM products WHERE id = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$row = $stmt->get_result()->fetch_assoc();
 
-    // If product found, fetch its details
-    if ($row = $result->fetch_assoc()) {
-        $id = $row['id'];
-        $name = $row['name'];
-        $price = $row['price'];
-    } else {
-        echo "Product not found.";
-        exit();
-    }
+if (!$row) {
+    redirect("shop.php?error=Product not found");
 }
+$name = $row['name'];
+$price = $row['price'];
 
 // Check if form is submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Check if required fields are set
-    if (isset($_POST['uname'], $_POST['uaddress'], $_GET['id'])) {
-        $id = $_GET['id'];
-        $uname = $_POST['uname'];
-        $uaddress = $_POST['uaddress'];
-        $product_qnt = 1; // Set product quantity to 1
+    require_post();
+    $uname = trim($_POST['uname'] ?? '');
+    $uaddress = trim($_POST['uaddress'] ?? '');
 
-        // Prepare and execute the SQL query to insert order
-        $stmt = $conn->prepare("INSERT INTO orders (product_id, product_qnt, name, address) VALUES (?, ?, ?, ?)");
-        $stmt->bind_param("iiss", $id, $product_qnt, $uname, $uaddress);
-        if ($stmt->execute()) {
-            header("Location: shop.php?success=Order Placed successfully");
-            exit();
-        } else {
-            header("Location: buynow.php?error=Database error");
-            exit();
-        }
-    } else {
-        echo "Missing required fields.";
-        exit();
+    if ($uname === '' || $uaddress === '') {
+        redirect("buynow.php?id=$id&error=Missing required fields");
     }
-}
 
+    $product_qnt = 1; // Set product quantity to 1
+    $stmt = $conn->prepare("INSERT INTO orders (product_id, product_qnt, name, address) VALUES (?, ?, ?, ?)");
+    $stmt->bind_param("iiss", $id, $product_qnt, $uname, $uaddress);
+    $stmt->execute();
+    redirect("shop.php?success=Order Placed successfully");
+}
 ?>
+<link rel="stylesheet" href="../style/add.user.css">
 <div class="form">
-    <form action="#" method="post">
+    <form action="" method="post">
+        <?= csrf_field() ?>
         <div class="title">Checkout Page</div>
-        <div class="subtitle">You choose the <?= $name ?> product.</div> <!-- Display product name -->
-        <div class="subtitle">Price: $ <?= $price ?></div> <!-- Display product price -->
+        <div class="subtitle">You choose the <?= e($name) ?> product.</div> <!-- Display product name -->
+        <div class="subtitle">Price: $ <?= e($price) ?></div> <!-- Display product price -->
         <?php if (isset($_GET['error'])): ?>
-            <p class="error subtitle"><?= $_GET['error'] ?></p>
+            <p class="error subtitle"><?= e($_GET['error']) ?></p>
         <?php endif; ?>
         <?php if (isset($_GET['success'])): ?>
-            <p class="success subtitle"><?= $_GET['success'] ?></p>
+            <p class="success subtitle"><?= e($_GET['success']) ?></p>
         <?php endif; ?>
         <div class="input-container ic1">
             <div>

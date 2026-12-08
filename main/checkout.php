@@ -1,57 +1,63 @@
-<link rel="stylesheet" href="../style/add.user.css">
 <?php
-include '../php/db_conn.php';
+require_once "../php/auth.php";
+require_once "../php/db_conn.php";
 
-$sql = "SELECT * FROM cart";
-$result = mysqli_query($conn, $sql);
+require_user();
+
+$stmt = $conn->prepare("SELECT * FROM cart WHERE user_id = ?");
+$stmt->bind_param("i", $_SESSION['id']);
+$stmt->execute();
+$items = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+
+if (!$items) {
+    redirect("cart.php?error=Your cart is empty");
+}
+
 $totalBalance = 0; // Initialize total balance variable
 $totalQuantity = 0; // Initialize total quantity variable
-
-while ($row = mysqli_fetch_assoc($result)) {
-    $subtotal = $row['product_price'] * $row['product_qnt']; // Calculate subtotal for each product
-    $totalBalance += $subtotal; // Add subtotal to total balance
-    $totalQuantity += $row['product_qnt']; // Add quantity to total quantity
+foreach ($items as $row) {
+    $totalBalance += $row['product_price'] * $row['product_qnt'];
+    $totalQuantity += $row['product_qnt'];
 }
 
 // Check if form is submitted
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Check if required fields are set
-    if (isset($_POST['uname'], $_POST['uaddress'])) {
-        $uname = $_POST['uname'];
-        $uaddress = $_POST['uaddress'];
+    require_post();
+    $uname = trim($_POST['uname'] ?? '');
+    $uaddress = trim($_POST['uaddress'] ?? '');
 
-        // Insert each item from cart into orders table
-        $sql = "INSERT INTO orders (product_id, product_qnt, name, address) VALUES (?, ?, ?, ?)";
-        $stmt = $conn->prepare($sql);
-
-        $result = mysqli_query($conn, "SELECT * FROM cart");
-        while ($row = mysqli_fetch_assoc($result)) {
-            $stmt->bind_param("iiss", $row['product_id'], $row['product_qnt'], $uname, $uaddress);
-            $stmt->execute();
-        }
-
-        // Clear cart after placing order
-        mysqli_query($conn, "DELETE FROM cart");
-
-        header("Location: cart.php?success=Order Placed successfully");
-        exit();
-    } else {
-        header("Location: checkout.php?error=Missing required fields");
-        exit();
+    if ($uname === '' || $uaddress === '') {
+        redirect("checkout.php?error=Missing required fields");
     }
+
+    // Move every cart item into orders (all or nothing)
+    $conn->begin_transaction();
+    $stmt = $conn->prepare("INSERT INTO orders (product_id, product_qnt, name, address) VALUES (?, ?, ?, ?)");
+    foreach ($items as $row) {
+        $stmt->bind_param("iiss", $row['product_id'], $row['product_qnt'], $uname, $uaddress);
+        $stmt->execute();
+    }
+    $clear = $conn->prepare("DELETE FROM cart WHERE user_id = ?");
+    $clear->bind_param("i", $_SESSION['id']);
+    $clear->execute();
+    $conn->commit();
+
+    redirect("cart.php?success=Order Placed successfully");
 }
 ?>
+<link rel="stylesheet" href="../style/add.user.css">
 <div class="form">
-    <form action="#" method="post">
+    <form action="" method="post">
+        <?= csrf_field() ?>
         <div class="title">Checkout Page</div>
         <div class="subtitle">All Items in the Cart </div>
         <div class="subtitle">Total Quantity: <?= $totalQuantity ?></div> <!-- Display total quantity -->
         <div class="subtitle">Your Total Balance is: $ <?= $totalBalance ?></div> <!-- Display total balance -->
         <?php if (isset($_GET['error'])): ?>
-            <p class="error subtitle"><?= $_GET['error'] ?></p>
+            <p class="error subtitle"><?= e($_GET['error']) ?></p>
         <?php endif; ?>
         <?php if (isset($_GET['success'])): ?>
-            <p class="success subtitle"><?= $_GET['success'] ?></p>
+            <p class="success subtitle"><?= e($_GET['success']) ?></p>
         <?php endif; ?>
         <div class="input-container ic1">
             <div>

@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once "php/auth.php";
 if(isset($_SESSION['id'])) {
     header("Location: main/shop.php"); // Redirect logged-in users to the dashboard
     exit();
@@ -17,13 +17,14 @@ if(isset($_SESSION['id'])) {
 <body>
     <div class="wrapper">
         <form action="php/fnc.login.php" method="post">
+            <?= csrf_field() ?>
             <h1>User Login</h1>
             <!-- alerts -->
             <?php if(isset($_GET['error'])) {?>
-            <p class="error"><?php echo $_GET['error']; ?></p>
+            <p class="error"><?= e($_GET['error']) ?></p>
             <?php } ?>
             <?php if(isset($_GET['success'])) {?>
-            <p class="success"><?php echo $_GET['success']; ?></p>
+            <p class="success"><?= e($_GET['success']) ?></p>
             <?php } ?>
             <div class="input-box">
                 <input type="text" name="email" placeholder="Email or Username" 

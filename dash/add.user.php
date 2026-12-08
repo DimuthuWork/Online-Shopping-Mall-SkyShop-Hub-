@@ -1,13 +1,18 @@
+<?php
+require_once "../php/auth.php";
+require_admin();
+?>
 <link rel="stylesheet" href="../style/add.user.css">
 <div class="form">
     <form action="../php/fnc.adduser.php" method="post">
+        <?= csrf_field() ?>
         <div class="title">Add New User</div>
         <div class="subtitle">Add New User Using Admin Dashboard</div>
         <?php if(isset($_GET['error'])): ?>
-            <p class="error subtitle"><?= $_GET['error'] ?></p>
+            <p class="error subtitle"><?= e($_GET['error']) ?></p>
         <?php endif; ?>
         <?php if(isset($_GET['success'])): ?>
-            <p class="success subtitle"><?= $_GET['success'] ?></p>
+            <p class="success subtitle"><?= e($_GET['success']) ?></p>
         <?php endif; ?>
         <div class="input-container ic1">
             <div>
@@ -25,14 +30,14 @@
         </div>
         <div class="input-container ic2">
             <div>
-                <input name="pass" class="input" type="text" placeholder=" " />
+                <input name="pass" class="input" type="password" placeholder=" " />
                 <div class="cut cut-short"></div>
                 <label for="pass" class="placeholder">Password</label>
             </div>
         </div>
         <div class="input-container ic2">
             <div>
-                <input name="r_pass" class="input" type="text" placeholder=" " />
+                <input name="r_pass" class="input" type="password" placeholder=" " />
                 <div class="cut cut-short"></div>
                 <label for="r_pass" class="placeholder">Re-type Password</label>
             </div>

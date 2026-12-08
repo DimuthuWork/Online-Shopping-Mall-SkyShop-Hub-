@@ -65,18 +65,21 @@ while ($row = mysqli_fetch_array($result)) {
 ?>
         <div class="products-row">
             <div class="product-cell image">
-                <span><?php echo $id?></span>
+                <span><?= e($id) ?></span>
             </div>
-            <div class="product-cell category"><span class="cell-label">Name : </span><?php echo $name?></div>
+            <div class="product-cell category"><span class="cell-label">Name : </span><?= e($name) ?></div>
             <div class="product-cell status-cell">
                 <span class="cell-label">Email :</span>
-                <span class="status active"><?php echo $email?></span>
+                <span class="status active"><?= e($email) ?></span>
             </div>
-            <div class="product-cell sales"><span class="cell-label">Subject: </span><?php echo $subject?></div>
-            <div class="product-cell sales"><span class="cell-label">Message: </span><?php echo $message?></div>
+            <div class="product-cell sales"><span class="cell-label">Subject: </span><?= e($subject) ?></div>
+            <div class="product-cell sales"><span class="cell-label">Message: </span><?= e($message) ?></div>
             <div class="product-cell stock">
-                    <button class="app-content-editButton" onclick="window.location.href = 'edit.feedback.php?id=<?php echo $id; ?>';">Edit</button>
-                    <button class="app-content-deleteButton" onclick="window.location.href = '../php/fnc.deletefeedback.php?delete=<?php echo $id; ?>';">Delete</button>
+                    <button class="app-content-editButton" onclick="window.location.href = 'edit.feedback.php?id=<?= e($id) ?>';">Edit</button>
+                    <form action="../php/fnc.deletefeedback.php" method="post" style="display:contents" onsubmit="return confirm('Delete this item?');">
+                        <?= csrf_field() ?>
+                        <button type="submit" name="delete" value="<?= (int) $id ?>" class="app-content-deleteButton">Delete</button>
+                    </form>
             </div>
         </div>
         <?php

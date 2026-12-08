@@ -65,18 +65,21 @@ while ($row = mysqli_fetch_array($result)) {
 ?>
         <div class="products-row">
             <div class="product-cell image">
-            <img src="../img/<?php echo $row['imgurl']; ?>">
-            <span><?php echo $name?></span>
+            <img src="../img/<?= e($row['imgurl']) ?>">
+            <span><?= e($name) ?></span>
             </div>
-            <div class="product-cell category"><span class="cell-label">Name : </span><?php echo $name?></div>
-            <div class="product-cell sales"><span class="cell-label">Description : </span><?php echo $des?></div>
+            <div class="product-cell category"><span class="cell-label">Name : </span><?= e($name) ?></div>
+            <div class="product-cell sales"><span class="cell-label">Description : </span><?= e($des) ?></div>
             <div class="product-cell status-cell">
                 <span class="cell-label">Price (USD) :</span>
-                <span class="status active"><?php echo $price?></span>
+                <span class="status active"><?= e($price) ?></span>
             </div>
             <div class="product-cell stock">
-                    <button class="app-content-headerButton" onclick="window.location.href = 'buynow.php?id=<?php echo $id; ?>';">Buy Now</button>
-                    <button class="app-content-editButton" onclick="window.location.href = '../php/fnc.addtocart.php?add_to_cart=<?php echo $id; ?>';">Add To Cart</button>
+                    <button class="app-content-headerButton" onclick="window.location.href = 'buynow.php?id=<?= e($id) ?>';">Buy Now</button>
+                    <form action="../php/fnc.addtocart.php" method="post" style="display:contents">
+                        <?= csrf_field() ?>
+                        <button type="submit" name="add_to_cart" value="<?= (int) $id ?>" class="app-content-editButton">Add To Cart</button>
+                    </form>
             </div>
         </div>
         <?php
@@ -85,3 +88,4 @@ while ($row = mysqli_fetch_array($result)) {
     </div>
 </div>
 <script src="../script/light.dash.js"></script>
+<script src="../script/dash.js"></script>

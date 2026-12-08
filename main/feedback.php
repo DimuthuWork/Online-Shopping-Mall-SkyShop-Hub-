@@ -5,14 +5,15 @@ include '../php/db_conn.php';
 
 <div class="form">
     <form action="../php/fnc.addfeedback.php" method="post">
+            <?= csrf_field() ?>
         <div class="title">User Feedback Form</div>
         <div class="subtitle">Users Can Directly Send Masseges to Admin</div>
         <!-- Alert msgs -->
 <?php if(isset($_GET['error'])) {?>
-            <p class="error"><?php echo $_GET['error']; ?></p>
+            <p class="error"><?= e($_GET['error']) ?></p>
             <?php } ?>
             <?php if(isset($_GET['success'])) {?>
-            <p class="success"><?php echo $_GET['success']; ?></p>
+            <p class="success"><?= e($_GET['success']) ?></p>
             <?php } ?>
             <!-- alerts msgs -->
         <div class="input-container ic1">

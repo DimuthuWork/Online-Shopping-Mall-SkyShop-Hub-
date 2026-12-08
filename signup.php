@@ -1,3 +1,4 @@
+<?php require_once "php/auth.php"; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,13 +11,14 @@
 <body>
     <div class="wrapper">
     <form action="php/fnc.signup.php" method="post">
+            <?= csrf_field() ?>
             <h1>Sign Up</h1>
             <!-- alerts -->
             <?php if(isset($_GET['error'])) {?>
-            <p class="error"><?php echo $_GET['error']; ?></p>
+            <p class="error"><?= e($_GET['error']) ?></p>
             <?php } ?>
             <?php if(isset($_GET['success'])) {?>
-            <p class="success"><?php echo $_GET['success']; ?></p>
+            <p class="success"><?= e($_GET['success']) ?></p>
             <?php } ?>
 
             <div class="input-box">
